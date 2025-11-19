@@ -3,3 +3,7 @@ Miniconda3-latest-Linux-x86_64.sh
 
 # MLflow runs
 mlruns/
+
+#env
+.env
+

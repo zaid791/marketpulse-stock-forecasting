@@ -1,0 +1,16 @@
+yfinance
+
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+plotly
+
+torch
+torchvision
+torchaudio
+
+transformers
+
+psycopg2-binary

@@ -15,8 +15,8 @@ import logging
 
 @dag(
     dag_id="get_stocks",
-    schedule="15 * * * *",
-    start_date=pendulum.datetime(2025, 12, 2, tz="UTC"),
+    schedule="0 15 * * *",
+    start_date=pendulum.datetime(2025, 1, 1, tz="UTC"),
     catchup=False,
     dagrun_timeout=datetime.timedelta(minutes=60),
 )
@@ -24,8 +24,9 @@ def get_stocks():
     @task()
     def fetch_prices(tickers: list) -> list:
         logging.info(f"Downloading data for: {tickers}, period=1d, interval=15m")
-        raw = yf.download(tickers=tickers, period="1d", interval="15m", group_by='ticker', threads=True)
-
+        #raw = yf.download(tickers=tickers, period="1d", interval="15m", group_by='ticker', threads=True)
+        raw = yf.download(tickers=tickers, start="2025-12-10", interval="15m", group_by='ticker', threads=True)
+        
         stocks_prices=[]
 
         for ticker in tickers:
@@ -115,7 +116,7 @@ def get_stocks():
         return f"Finish"
 
 
-    stocks = fetch_prices(["AAPL", "MSFT"]) 
-    upsert_to_postgres(stocks, 'postgres_default', ["AAPL", "MSFT"])
+    stocks = fetch_prices(["AAPL", "MSFT", "GOOG"]) 
+    upsert_to_postgres(stocks, 'postgres_default', ["AAPL2", "MSFT2", "GOOG"])
 
 dag = get_stocks()

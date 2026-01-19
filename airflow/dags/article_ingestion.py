@@ -12,10 +12,41 @@ import pendulum
 import datetime
 import logging 
 
+import torch.nn as nn
+import torch
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import torch.nn.functional as F
+
+class FinBERTSentiment:
+    def __init__(self):
+        self.tokenizer = AutoTokenizer.from_pretrained("ProsusAI/finbert")
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            "ProsusAI/finbert"
+        )
+        self.model.eval()
+
+    def score(self, text: str) -> float:
+        inputs = self.tokenizer(
+            text,
+            truncation=True,
+            padding=True,
+            return_tensors="pt",
+            max_length=512
+        )
+
+        with torch.no_grad():
+            logits = self.model(**inputs).logits
+            probs = F.softmax(logits, dim=1)
+
+        # FinBERT: [negative, neutral, positive]
+        score = probs[0, 2] - probs[0, 0]
+        return score.item()
+
+
 @dag(
     dag_id='ingest_articles',
-    schedule="* 1 * * *",
-    start_date=pendulum.datetime(2025, 12, 10, tz="UTC"),
+    schedule="30 14-22 * * *",
+    start_date=pendulum.datetime(2025, 1, 1, tz="UTC"),
     catchup=False,
     dagrun_timeout=datetime.timedelta(minutes=60),
 )
@@ -35,7 +66,7 @@ def ingest_articles():
         return df
 
     #scrap content from articles
-    @task
+    @task()
     def scrap_data(df:pd.DataFrame) -> pd.DataFrame:
         headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
@@ -63,18 +94,30 @@ def ingest_articles():
     
         return df.loc[df["Content"].notna()]
 
+    @task()
+    def add_sentiment(df:pd.DataFrame) -> pd.DataFrame:
+
+        sentiment_model = FinBERTSentiment()
+
+        df["Sentiment"] = df["Content"].apply(
+            sentiment_model.score
+        )
+
+        return df
+
     # Insert articles
     @task()
     def insert_articles(df: pd.DataFrame, postgres_conn_id: str) -> int:
         
         # Create table for storing articles if not exist  
         query = """
-        CREATE TABLE IF NOT EXISTS articles (
+        CREATE TABLE IF NOT EXISTS articles_sentiment (
             id SERIAL PRIMARY KEY,
             source TEXT NOT NULL,
             title TEXT NOT NULL,
             content TEXT NOT NULL,
             date TIMESTAMP NOT NULL,
+            sentiment_score DOUBLE PRECISION,
             UNIQUE(source, title)
         );
         """
@@ -95,14 +138,15 @@ def ingest_articles():
             row.Title,
             row.Content,
             row.Date,
+            row.Sentiment
             ) for row in df.itertuples(index=False, name="Pandas")]
 
-        query = f"""
-        INSERT INTO articles (source, title, content, date)
+        query = """
+        INSERT INTO articles_sentiment (
+            source, title, content, date, sentiment_score
+        )
         VALUES %s
-        ON CONFLICT (source, title) DO UPDATE SET
-            content = EXCLUDED.content,
-            date = EXCLUDED.date
+        ON CONFLICT (source, title) DO NOTHING;
         """
     
         psycopg2.extras.execute_values(cur, query, tuples, template=None, page_size=1000)
@@ -115,6 +159,7 @@ def ingest_articles():
     
     df = ingest_links()
     df = scrap_data(df)
+    df = add_sentiment(df)
     status = insert_articles(df, "postgres_default")
     if status == 1:
         raise ValueError()

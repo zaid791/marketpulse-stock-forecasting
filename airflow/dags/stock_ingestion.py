@@ -117,6 +117,6 @@ def get_stocks():
 
 
     stocks = fetch_prices(["AAPL", "MSFT", "GOOG"]) 
-    upsert_to_postgres(stocks, 'postgres_default', ["AAPL2", "MSFT2", "GOOG"])
+    upsert_to_postgres(stocks, 'postgres_default', ["AAPL", "MSFT", "GOOG"])
 
 dag = get_stocks()

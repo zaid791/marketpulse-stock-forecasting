@@ -17,7 +17,7 @@ DB_CONFIG = {
             "port": 5432,
             "database": "sentiment_db",
             "user": "sentiment_user",
-            "password": "PassWord!_123_!"
+            "password": "password"
         }
 
 def prepare_final_dataset(window=32 ,train_size=0.7, test_size=0.3):

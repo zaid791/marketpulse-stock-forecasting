@@ -1,0 +1,45 @@
+services:
+
+  postgres:
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: sentiment_user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sentiment_db
+
+  airflow:
+    image: airflow:latest
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://sentiment_user:password@postgres:5432/sentiment_db
+    command: >
+      bash -c "airflow standalone"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./models:/models
+    
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+
+
+volumes:
+  mlflow_data:
+  postgres_data:
+  

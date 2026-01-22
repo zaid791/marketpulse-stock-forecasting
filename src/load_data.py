@@ -20,6 +20,24 @@ DB_CONFIG = {
             "password": "password"
         }
 
+def prepare_test_dataset(ticker, window=32):
+    df = build_panel_dataset()
+
+    ticker_mapped = {}
+
+    for ticker_idx, ticker_it in enumerate(df["ticker"].unique()):
+        ticker_mapped[ticker_it] = ticker_idx
+
+    df = df[df["ticker"] == ticker].sort_values("timestamp")
+    df["ticker_idx"] = ticker_mapped[ticker]
+    
+    features = [
+        "log_return", "close", "ticker_idx",
+        "sentiment_mean", "sentiment_count"
+        ]
+    df = df[features]
+
+    return df.tail(window-1)
 def prepare_final_dataset(window=32 ,train_size=0.7, test_size=0.3):
     
     df = build_panel_dataset()

@@ -110,10 +110,14 @@ Click Trigger DAG in the Airflow UI
 
 Monitor logs to ensure each dag runs successfully
 
-## Train model
-Execute in terminal:
+## Usage of model
+For model training, execute in terminal:
 ```bash
-python train.py
+python src/train.py
+```
+For model prediction, execute in terminal:
+```bash
+python src/predict.py <ticker code: msft, aapl, goog>
 ```
 
 ## MLflow Tracking

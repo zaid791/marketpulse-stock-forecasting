@@ -37,6 +37,19 @@ Clone the repository:
 git clone https://github.com/PiotrDS/unix-project.git
 cd unix-project
 ```
+
+## Create a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate # Linux / macOS
+.venv\Scripts\activate # Windows
+# Upgrade pip:
+pip install --upgrade pip
+# Install Python dependencies
+pip install -r requirements.txt
+```
+
 ## Docker Images
 
 Build the required Docker images:

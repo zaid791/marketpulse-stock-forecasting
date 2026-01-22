@@ -54,13 +54,16 @@ pip install -r requirements.txt
 
 Build the required Docker images:
 ```bash
-docker build -t airflow:latest -f docker/airflow/Dockerfile .
 docker build -t postgres:latest -f docker/postgres/Dockerfile .
+docker build -t airflow:latest -f docker/airflow/Dockerfile .
+docker build -t mlflow:latest -f docker/mlflow/Dockerfile .
 ```
 
 This may take up to 20 minutes depending on your internet connection.
 
 Images built:
+
+postgres - database
 
 airflow – orchestrates DAGs and workflows
 

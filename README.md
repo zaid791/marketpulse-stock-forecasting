@@ -55,7 +55,6 @@ pip install -r requirements.txt
 Build the required Docker images:
 ```bash
 docker build -t airflow:latest -f docker/airflow/Dockerfile .
-docker build -t trainer:latest -f docker/trainer/Dockerfile .
 docker build -t postgres:latest -f docker/postgres/Dockerfile .
 ```
 
@@ -67,8 +66,6 @@ airflow – orchestrates DAGs and workflows
 
 mlflow – tracks experiments and model versions
 
-trainer – runs the PyTorch model training
-
 ## Run the Project
 
 Start all services in the background:
@@ -79,12 +76,13 @@ docker compose up -d --build
 Services started:
 
 Service	Port	Description
-postgres	5432	Database for processed datasets
-airflow	8080	Webserver + scheduler for DAGs
-mlflow	5000	Experiment tracking and model registry
-trainer	-	Runs manually on DAG trigger
 
-Note: trainer container is run only on-demand via Airflow DAG or manual profile.
+postgres	5432	Database for processed datasets
+
+airflow	8080	Webserver + scheduler for DAGs
+
+mlflow	5000	Experiment tracking and model registry
+
 
 Check running containers:
 ```bash
@@ -99,18 +97,24 @@ Add your FINVIZ API key as an environment variable (FINVIZ_API) for data ingesti
 Obtain key from https://elite.finviz.com/
 
 Available DAGs
+
 DAG Name	Description
-retrain_model_dag	Retrains the LSTM model with latest stock sentiment data and logs metrics to MLflow
-data_ingest_dag	Fetches and preprocesses stock sentiment data (if implemented)
-other_dag	Placeholder for future pipelines
+
+get_stocks ingest historical stock data and upsert them into database
+
+ingest_articles ingest news articles, asses it's sentiment and upsert them into database
 
 To run DAG manually:
 
 Click Trigger DAG in the Airflow UI
 
-Monitor logs to ensure trainer container runs successfully
+Monitor logs to ensure each dag runs successfully
 
-Check MLflow for new experiment runs and logged metrics
+## Train model
+Execute in terminal:
+```bash
+python train.py
+```
 
 ## MLflow Tracking
 
@@ -119,8 +123,6 @@ Open MLflow UI: http://localhost:5000
 Check experiment runs and model versions
 
 Inspect metrics such as training loss, validation accuracy, and model artifacts
-
-Promote best models from experiment to production
 
 
 ## Stop all containers:

@@ -59,7 +59,7 @@ docker build -t airflow:latest -f docker/airflow/Dockerfile .
 docker build -t mlflow:latest -f docker/mlflow/Dockerfile .
 ```
 
-This may take up to 20 minutes depending on your internet connection.
+This may take up to 30 minutes depending on your internet connection.
 
 Images built:
 
